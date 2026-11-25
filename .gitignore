@@ -1,0 +1,9 @@
+# Node / clasp
+node_modules/
+.clasp.json
+
+# OS / Editor
+.DS_Store
+*.log
+.vscode/
+.idea/
