@@ -295,7 +295,7 @@ const FORM_SCHEMA = {
       "type": "PARAGRAPH",
       "title": "Insider Advice & Warnings for Applicants",
       "helpText": "e.g., Specific people to reach out to, shift-bidding strategies, region test prep tips, or things you wish you knew before starting.",
-      "required": false
+      "required": true
     },
     {
       "type": "PAGE_BREAK",
