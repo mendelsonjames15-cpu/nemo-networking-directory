@@ -101,10 +101,55 @@ function applySchemaToForm_(form, schema) {
     if (typeof schema.settings.requireLogin === 'boolean') {
       form.setRequireLogin(schema.settings.requireLogin);
     }
+    if (typeof schema.settings.showProgressBar === 'boolean') {
+      form.setProgressBar(schema.settings.showProgressBar);
+    }
   }
 
+  const created = [];
+  const pageBreakByTitle = {};
+
+  // Pass 1: create all items and index page breaks by title
   for (const spec of schema.items) {
-    addItemFromSpec_(form, spec);
+    const item = addItemFromSpec_(form, spec);
+    created.push({ item, spec });
+    if (spec.type === 'PAGE_BREAK') {
+      pageBreakByTitle[spec.title] = item.asPageBreakItem();
+    }
+  }
+
+  // Pass 2: wire up any choice-based section routing now that all page breaks exist
+  for (const { item, spec } of created) {
+    if (!spec.choiceRoutes) {
+      continue;
+    }
+    const typed =
+      spec.type === 'MULTIPLE_CHOICE'
+        ? item.asMultipleChoiceItem()
+        : spec.type === 'LIST'
+          ? item.asListItem()
+          : null;
+    if (!typed) {
+      continue;
+    }
+
+    const choices = (spec.choices || []).map((value) => {
+      const targetTitle = spec.choiceRoutes[value];
+      if (!targetTitle) {
+        return typed.createChoice(value);
+      }
+      const targetPage = pageBreakByTitle[targetTitle];
+      if (!targetPage) {
+        throw new Error(
+          'Unknown choiceRoutes target "' + targetTitle + '" on question "' + spec.title + '"'
+        );
+      }
+      return typed.createChoice(value, targetPage);
+    });
+    typed.setChoices(choices);
+    if (spec.showOtherOption && spec.type === 'MULTIPLE_CHOICE') {
+      typed.showOtherOption(true);
+    }
   }
 }
 
@@ -112,6 +157,7 @@ function applySchemaToForm_(form, schema) {
  * Adds a single form item based on its declarative spec.
  * @param {GoogleAppsScript.Forms.Form} form
  * @param {Object} spec
+ * @return {GoogleAppsScript.Forms.Item}
  */
 function addItemFromSpec_(form, spec) {
   let item;
@@ -183,4 +229,5 @@ function addItemFromSpec_(form, spec) {
   if (typeof spec.required === 'boolean' && typeof item.setRequired === 'function') {
     item.setRequired(spec.required);
   }
+  return item;
 }

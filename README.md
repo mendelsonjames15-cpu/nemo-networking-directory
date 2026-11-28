@@ -15,6 +15,7 @@ Google Apps Script project for collecting NEMO member EMS/medical volunteer expe
     ├── formSchema.gs         # Declarative schema of the Input Form
     ├── formBuilder.gs        # Builds/rebuilds the Google Form from formSchema.gs
     ├── main.gs               # Custom Google Sheet menu (onOpen)
+    ├── guideSheet.gs         # Builds/refreshes the "Start Here" landing tab in the Sheet
     ├── data.gs               # Reads, deduplicates, and filters Sheet responses
     └── docBuilder.gs         # Populates the Google Doc booklet template
 ```

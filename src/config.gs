@@ -9,6 +9,8 @@ const CONFIG = {
   FORM_ID: '1KfPDWU_5u4AopRJJ253eA8F23it5RuMDWm8f6tQO3uY',
 
   // Google Sheet tab names
+  GUIDE_SHEET_NAME: 'Start Here',
+  SOS_SHEET_NAME: 'SOS Recovery',
   RAW_SHEET_NAME: 'Form Responses 1',
   APPROVED_SHEET_NAME: 'Directory_Data',
 

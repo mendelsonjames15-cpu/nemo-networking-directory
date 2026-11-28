@@ -4,39 +4,55 @@
  */
 const FORM_SCHEMA = {
   "title": "Nemo Networking Directory Input Form",
-  "description": "Responses from this form will be added into the NEMO Networking Directory for Northwestern University students (A google document available as view only to @u.northwestern.edu users). This directory will serve as a resource for NEMO members to find EMS related jobs or volunteering connections.\n\nSee our current directory here: Test changes\n\nPlease give a candid, balanced picture of your experience (pros and cons). You can choose to leave your contact info for people to reach out for networking or remain completely anonymous.\n\nPlease try to match the formatting in the example responses as close as possible.\n\nThank you for contributing to the NEMO community!",
+  "description": "Responses from this form will be added to the NEMO Networking Directory, a view-only Google Doc shared with @u.northwestern.edu students as a resource for finding EMS jobs and medical volunteering connections.\n\nEstimated time: 5–8 minutes.\n\nPlease share a candid, balanced picture of your experience (pros and cons). You can choose to include contact info for networking or keep your submission completely anonymous.\n\nFormatting tip: Questions that need a specific format include an \"e.g., ...\" example right underneath them—please match those formats (especially dates, hourly pay, and your contact blurb) so we can generate your directory entry cleanly.\n\nThank you for contributing to the NEMO community!",
   "settings": {
     "collectEmail": true,
-    "allowResponseEdits": true
+    "allowResponseEdits": true,
+    "showProgressBar": true
   },
   "items": [
     {
       "type": "MULTIPLE_CHOICE",
       "title": "Would you be open to being contacted by other NEMO members for networking or advice?",
-      "helpText": "We have to collect emails to verify that only NU students are filling this form out. If you choose to remain anonymous, your email and identifying information will not be shared.",
+      "helpText": "We collect emails solely to verify that only NU students are filling this out. If you choose to remain anonymous, your email and identifying info will not be shared.",
       "required": true,
       "choices": [
-        "Yes - via the contact info provided below",
+        "Yes - via the contact info I provide in the next section",
         "No - prefer to keep my submission informational only and remain anonymous"
-      ]
+      ],
+      "choiceRoutes": {
+        "No - prefer to keep my submission informational only and remain anonymous": "Academic Background & Credentials"
+      }
+    },
+    {
+      "type": "PAGE_BREAK",
+      "title": "Networking & Contact Info"
     },
     {
       "type": "TEXT",
       "title": "Preferred Name (First, Last)",
-      "helpText": "Leave blank if you chose anonymous",
+      "helpText": "How you'd like your name displayed in the directory.",
       "required": false
     },
     {
       "type": "PARAGRAPH",
       "title": "Preferred Contact Information / Blurb",
-      "helpText": "e.g., \"Feel free to email me at (email@u.northwestern.edu) or connect on LinkedIn (url). Happy to chat about working at company X!\" Leave blank if you chose anonymous",
+      "helpText": "Write in the 1st person exactly as you'd like it to appear in the directory (e.g., \"Feel free to email me at netid@u.northwestern.edu or connect on LinkedIn (url). Happy to chat about hiring and balancing shifts with pre-med classes!\").",
       "required": false
+    },
+    {
+      "type": "PAGE_BREAK",
+      "title": "Academic Background & Credentials"
     },
     {
       "type": "TEXT",
       "title": "Northwestern Class / Graduation Year",
       "helpText": "e.g., 2026",
-      "required": false
+      "required": false,
+      "validation": {
+        "kind": "NUMBER",
+        "helpText": "Please enter in year format"
+      }
     },
     {
       "type": "CHECKBOX",
@@ -58,23 +74,24 @@ const FORM_SCHEMA = {
       "title": "Organization & Role Details"
     },
     {
-      "type": "LIST",
+      "type": "MULTIPLE_CHOICE",
       "title": "Role / Position Title",
       "required": true,
+      "showOtherOption": true,
       "choices": [
         "EMT-Basic",
         "Advanced EMT / Paramedic",
         "Emergency Department Tech (ER Tech)",
         "Patient Care Tech (PCT)",
         "Outpatient Role / Medical Assistant (MA)",
-        "Medical Volunteer",
-        "Other"
+        "Medical Volunteer"
       ]
     },
     {
-      "type": "LIST",
+      "type": "MULTIPLE_CHOICE",
       "title": "Employer / Organization Name",
       "required": true,
+      "showOtherOption": true,
       "choices": [
         "Superior Ambulance",
         "MedEx Ambulance",
@@ -84,8 +101,7 @@ const FORM_SCHEMA = {
         "Endeavor Health (Evanston, Skokie, Glenbrook)",
         "Saint Francis Hospital",
         "University of Chicago Medicine",
-        "Northwestern Medicine",
-        "Other"
+        "Northwestern Medicine"
       ]
     },
     {
@@ -105,7 +121,7 @@ const FORM_SCHEMA = {
     {
       "type": "TEXT",
       "title": "Primary Station, Garage, or Hospital Site (City, State: Name)",
-      "helpText": "e.g., \"Skokie, IL: MedEx Station\", \"Evanston, IL: Evanston Hospital ER\"",
+      "helpText": "e.g., \"Skokie, IL: MedEx Station\" or \"Evanston, IL: Evanston Hospital ER\". If you rotate across multiple sites, list your primary one first or separate with semicolons.",
       "required": true
     },
     {
@@ -123,7 +139,7 @@ const FORM_SCHEMA = {
     {
       "type": "TEXT",
       "title": "Dates of Employment / Volunteer Service",
-      "helpText": "Format: \"MM/YYYY - Present\" or \"MM/YYYY - MM/YYYY\"",
+      "helpText": "Format: \"MM/YYYY - Present\" or \"MM/YYYY - MM/YYYY\" (approximate month is fine, e.g., \"06/2025 - Present\").",
       "required": true
     },
     {
@@ -137,10 +153,6 @@ const FORM_SCHEMA = {
       ]
     },
     {
-      "type": "PAGE_BREAK",
-      "title": "Compensation, Scheduling & Logistics"
-    },
-    {
       "type": "MULTIPLE_CHOICE",
       "title": "Employment Status",
       "required": true,
@@ -149,13 +161,24 @@ const FORM_SCHEMA = {
         "Paid - Per Diem / PRN",
         "Paid - Full-Time",
         "Volunteer / Unpaid"
-      ]
+      ],
+      "choiceRoutes": {
+        "Volunteer / Unpaid": "Scheduling & Logistics"
+      }
+    },
+    {
+      "type": "PAGE_BREAK",
+      "title": "Compensation (Paid Positions)"
     },
     {
       "type": "TEXT",
       "title": "Starting Base Pay ($ / hour)",
-      "helpText": "Enter numerals only (e.g., 19.50). If volunteer, enter 0.",
-      "required": true
+      "helpText": "Enter numerals only (e.g., 19.50).",
+      "required": true,
+      "validation": {
+        "kind": "NUMBER",
+        "helpText": "Please enter a valid numeric value."
+      }
     },
     {
       "type": "CHECKBOX",
@@ -170,6 +193,10 @@ const FORM_SCHEMA = {
         "Overtime readily available",
         "None / Base hourly only"
       ]
+    },
+    {
+      "type": "PAGE_BREAK",
+      "title": "Scheduling & Logistics"
     },
     {
       "type": "LIST",
@@ -245,12 +272,13 @@ const FORM_SCHEMA = {
     {
       "type": "TEXT",
       "title": "Orientation Duration and Scheduling",
-      "helpText": "e.g., \"1 week classroom orientation from 9-5 on weekdays, only held monthly\", \"Flexible 2 day weekend orientation\"",
+      "helpText": "Include how long onboarding took, whether it was paid, and if it fits a class schedule (e.g., \"Paid 1-week M–F 9–5 classroom orientation, held monthly — best for summer\" or \"Flexible 2-day weekend orientation\").",
       "required": true
     },
     {
       "type": "PAGE_BREAK",
-      "title": "Clinical Exposure, Culture & Advice"
+      "title": "Clinical Exposure, Culture & Advice",
+      "helpText": "Aim for 2–4 candid sentences (pros and cons) in each written box—your wording will appear directly in your directory entry."
     },
     {
       "type": "CHECKBOX",
@@ -282,20 +310,20 @@ const FORM_SCHEMA = {
     {
       "type": "PARAGRAPH",
       "title": "Company Culture & Management",
-      "helpText": "How is partner morale? Do many students (NU or other schools) work here? How does management treat student employees? Is equipment well-maintained (power-loaders vs. manual stretchers)?",
+      "helpText": "Target 2–4 sentences covering:\n• Partner/coworker morale and whether many NU or college students work here\n• How management treats student employees\n• Equipment quality (e.g., power-loaders vs. manual stretchers)",
       "required": true
     },
     {
       "type": "PARAGRAPH",
       "title": "Value for Pre-Health / Professional Goals",
-      "helpText": "How did this role help your patient interaction skills, clinical hours, physician connections, or med school preparation? Did you get a lot of downtime to study, or did the work conflict with your student life?",
+      "helpText": "Target 2–4 sentences covering:\n• Patient interaction, clinical skills, and physician/provider connections\n• Downtime to study vs. conflicts with classes/student life",
       "required": true
     },
     {
       "type": "PARAGRAPH",
       "title": "Insider Advice & Warnings for Applicants",
-      "helpText": "e.g., Specific people to reach out to, shift-bidding strategies, region test prep tips, or things you wish you knew before starting.",
-      "required": true
+      "helpText": "Optional, target 2–4 sentences: e.g., specific people to reach out to, shift-bidding strategies, EMS region test prep tips, or things you wish you knew before starting.",
+      "required": false
     },
     {
       "type": "PAGE_BREAK",
@@ -304,7 +332,11 @@ const FORM_SCHEMA = {
     {
       "type": "TEXT",
       "title": "Let us know how long this form took to complete (in minutes)",
-      "required": false
+      "required": false,
+      "validation": {
+        "kind": "NUMBER",
+        "helpText": "Please enter a number"
+      }
     },
     {
       "type": "PARAGRAPH",

@@ -98,28 +98,49 @@ function removeFormSyncTriggers_(silent) {
  * @return {Object}
  */
 function extractFormSchema_(form) {
+  const validationByTitle = getExistingValidationsByTitle_();
   const schema = {
     title: form.getTitle(),
     description: form.getDescription(),
     settings: {
       collectEmail: form.collectsEmail(),
       allowResponseEdits: form.canEditResponse(),
+      showProgressBar: form.hasProgressBar(),
     },
     items: [],
   };
 
   for (const item of form.getItems()) {
-    schema.items.push(extractItemSpec_(item));
+    schema.items.push(extractItemSpec_(item, validationByTitle));
   }
   return schema;
 }
 
 /**
+ * Indexes any TEXT validation specs in the current FORM_SCHEMA by title
+ * since FormApp.TextItem does not expose a getValidation() reader.
+ * @return {Object<string, Object>}
+ */
+function getExistingValidationsByTitle_() {
+  const map = {};
+  if (typeof FORM_SCHEMA === 'undefined' || !Array.isArray(FORM_SCHEMA.items)) {
+    return map;
+  }
+  for (const item of FORM_SCHEMA.items) {
+    if (item.type === 'TEXT' && item.validation && item.title) {
+      map[item.title] = item.validation;
+    }
+  }
+  return map;
+}
+
+/**
  * Converts a single FormApp Item into a FORM_SCHEMA item spec.
  * @param {GoogleAppsScript.Forms.Item} item
+ * @param {Object<string, Object>} validationByTitle
  * @return {Object}
  */
-function extractItemSpec_(item) {
+function extractItemSpec_(item, validationByTitle) {
   const spec = {
     type: '',
     title: item.getTitle(),
@@ -135,6 +156,9 @@ function extractItemSpec_(item) {
       const typed = item.asTextItem();
       spec.type = 'TEXT';
       spec.required = typed.isRequired();
+      if (validationByTitle && validationByTitle[spec.title]) {
+        spec.validation = validationByTitle[spec.title];
+      }
       break;
     }
     case FormApp.ItemType.PARAGRAPH_TEXT: {
@@ -150,7 +174,12 @@ function extractItemSpec_(item) {
       if (typed.hasOtherOption()) {
         spec.showOtherOption = true;
       }
-      spec.choices = typed.getChoices().map((c) => c.getValue());
+      const mcChoices = typed.getChoices();
+      spec.choices = mcChoices.map((c) => c.getValue());
+      const mcRoutes = extractChoiceRoutes_(mcChoices);
+      if (mcRoutes) {
+        spec.choiceRoutes = mcRoutes;
+      }
       break;
     }
     case FormApp.ItemType.CHECKBOX: {
@@ -167,7 +196,12 @@ function extractItemSpec_(item) {
       const typed = item.asListItem();
       spec.type = 'LIST';
       spec.required = typed.isRequired();
-      spec.choices = typed.getChoices().map((c) => c.getValue());
+      const listChoices = typed.getChoices();
+      spec.choices = listChoices.map((c) => c.getValue());
+      const listRoutes = extractChoiceRoutes_(listChoices);
+      if (listRoutes) {
+        spec.choiceRoutes = listRoutes;
+      }
       break;
     }
     case FormApp.ItemType.SCALE: {
@@ -193,6 +227,24 @@ function extractItemSpec_(item) {
   }
 
   return spec;
+}
+
+/**
+ * Extracts choice -> target page title routes when a choice jumps to a specific section.
+ * @param {Array<GoogleAppsScript.Forms.Choice>} choices
+ * @return {?Object<string, string>}
+ */
+function extractChoiceRoutes_(choices) {
+  const routes = {};
+  for (const choice of choices) {
+    if (
+      choice.getPageNavigationType() === FormApp.PageNavigationType.GO_TO_PAGE &&
+      choice.getGotoPage()
+    ) {
+      routes[choice.getValue()] = choice.getGotoPage().getTitle();
+    }
+  }
+  return Object.keys(routes).length > 0 ? routes : null;
 }
 
 /**
