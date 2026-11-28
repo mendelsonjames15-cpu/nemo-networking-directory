@@ -1,6 +1,6 @@
 # NEMO EMS Networking Directory
 
-Google Apps Script project for collecting NEMO member EMS/medical volunteer experiences via Google Forms, curating them in Google Sheets, and generating a formatted Google Docs directory booklet (+ PDF export).
+Google Apps Script project for collecting NEMO member EMS/medical volunteer experiences via Google Forms, curating them in Google Sheets, and generating a shareable Google Docs directory booklet.
 
 ## Project Structure
 
@@ -16,7 +16,7 @@ Google Apps Script project for collecting NEMO member EMS/medical volunteer expe
     ├── formBuilder.gs        # Builds/rebuilds the Google Form from formSchema.gs
     ├── main.gs               # Custom Google Sheet menu (onOpen)
     ├── data.gs               # Reads, deduplicates, and filters Sheet responses
-    └── docBuilder.gs         # Populates the Google Doc booklet template & exports PDF
+    └── docBuilder.gs         # Populates the Google Doc booklet template
 ```
 
 ## Setup & Collaboration Workflow

@@ -23,17 +23,51 @@ function createNewFormFromSchema() {
 }
 
 /**
- * Clears and rebuilds the existing form specified in CONFIG.FORM_ID.
- * Safe for [DEV]; avoid running on [PROD] after live responses exist.
+ * Clears and rebuilds the existing form specified in CONFIG.FORM_ID,
+ * then resets the linked [DEV] response tab so stale columns/rows are removed.
+ * Guarded to DEV only so live PROD responses cannot be wiped accidentally.
  */
 function rebuildExistingForm() {
+  if (CONFIG.ENV !== 'DEV') {
+    throw new Error('rebuildExistingForm() can only be run when CONFIG.ENV is "DEV".');
+  }
   if (!CONFIG.FORM_ID) {
     throw new Error('CONFIG.FORM_ID is not set.');
   }
   const form = FormApp.openById(CONFIG.FORM_ID);
   clearFormItems_(form);
   applySchemaToForm_(form, FORM_SCHEMA);
+  resetDevResponseSheet_(form);
   Logger.log('Rebuilt Form ID: %s (%s)', form.getId(), form.getEditUrl());
+}
+
+/**
+ * Unlinks and re-links the bound spreadsheet on DEV so the response tab
+ * starts fresh with only the current form's columns.
+ * @param {GoogleAppsScript.Forms.Form} form
+ */
+function resetDevResponseSheet_(form) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    return;
+  }
+
+  const existingIds = new Set(ss.getSheets().map((s) => s.getSheetId()));
+  const oldRawSheet = ss.getSheetByName(CONFIG.RAW_SHEET_NAME);
+
+  if (form.getDestinationId()) {
+    form.removeDestination();
+  }
+  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  SpreadsheetApp.flush();
+
+  const newSheet = ss.getSheets().find((s) => !existingIds.has(s.getSheetId()));
+  if (oldRawSheet) {
+    ss.deleteSheet(oldRawSheet);
+  }
+  if (newSheet) {
+    newSheet.setName(CONFIG.RAW_SHEET_NAME);
+  }
 }
 
 /**

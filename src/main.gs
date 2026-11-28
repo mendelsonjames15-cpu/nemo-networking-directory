@@ -10,8 +10,10 @@ function onOpen() {
     .createMenu('NEMO Directory')
     .addItem('Sync Approved Sheet', 'syncApprovedEntries')
     .addItem('Generate Directory Doc', 'generateDirectoryDoc')
-    .addItem('Export Latest Doc to PDF', 'exportLatestDirectoryPdf')
     .addSeparator()
     .addItem('[DEV] Rebuild Form from Schema', 'rebuildExistingForm')
+    .addItem('[DEV] Sync Form UI -> GitHub Schema', 'syncFormToGitHub')
+    .addItem('[DEV] Enable 15m Form Auto-Sync', 'installFormSyncTrigger')
+    .addItem('[DEV] Disable Form Auto-Sync', 'removeFormSyncTriggers')
     .addToUi();
 }
