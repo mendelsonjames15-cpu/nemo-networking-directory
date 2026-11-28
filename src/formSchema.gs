@@ -4,7 +4,7 @@
  */
 const FORM_SCHEMA = {
   "title": "Nemo Networking Directory Input Form",
-  "description": "Responses from this form will be added into the NEMO Networking Directory for Northwestern University students (A google document available as view only to @u.northwestern.edu users). This directory will serve as a resource for NEMO members to find EMS related jobs or volunteering connections.\n\nSee our current directory here: Link\n\nPlease give a candid, balanced picture of your experience (pros and cons). You can choose to leave your contact info for people to reach out for networking or remain completely anonymous.\n\nPlease try to match the formatting in the example responses as close as possible.\n\nThank you for contributing to the NEMO community!",
+  "description": "Responses from this form will be added into the NEMO Networking Directory for Northwestern University students (A google document available as view only to @u.northwestern.edu users). This directory will serve as a resource for NEMO members to find EMS related jobs or volunteering connections.\n\nSee our current directory here: Test changes\n\nPlease give a candid, balanced picture of your experience (pros and cons). You can choose to leave your contact info for people to reach out for networking or remain completely anonymous.\n\nPlease try to match the formatting in the example responses as close as possible.\n\nThank you for contributing to the NEMO community!",
   "settings": {
     "collectEmail": true,
     "allowResponseEdits": true
