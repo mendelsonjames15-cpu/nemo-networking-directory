@@ -63,6 +63,11 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
     ? 'https://docs.google.com/forms/d/' + CONFIG.FORM_ID + '/edit'
     : 'Not set in src/config.gs';
 
+  const savedDocId = (CONFIG.OUTPUT_DOC_ID || '').trim();
+  const liveDocUrl = savedDocId
+    ? 'https://docs.google.com/document/d/' + savedDocId + '/edit'
+    : 'Not set yet (paste OUTPUT_DOC_ID in src/config.gs)';
+
   let row = 1;
 
   // --- Title Banner ---
@@ -86,8 +91,10 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
     .setValue(
       'Environment: ' +
         CONFIG.ENV +
-        '   |   Pipeline: Google Form (Collect)  ->  Google Sheet (Review & Approve)  ->  Google Doc (Shareable Booklet)   |   Linked Form: ' +
-        formEditUrl
+        '   |   Linked Form: ' +
+        formEditUrl +
+        '\nDirectory Doc: ' +
+        liveDocUrl
     )
     .setBackground('#EFEAF6')
     .setFontColor('#2D1A4A')
@@ -96,7 +103,7 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
     .setFontWeight('bold')
     .setWrap(true)
     .setVerticalAlignment('middle');
-  sheet.setRowHeight(row, 34);
+  sheet.setRowHeight(row, 40);
   row += 2;
 
   // --- Section 1: Menu Buttons ---
@@ -128,8 +135,10 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
     [
       'Generate Directory Doc',
       'Club Officers',
-      'Reads approved entries and builds the formatted Google Doc booklet in your Drive output folder.',
-      'Requires TEMPLATE_DOC_ID and OUTPUT_FOLDER_ID in src/config.gs.',
+      'Reads "Approved" entries from "' +
+        CONFIG.APPROVED_SHEET_NAME +
+        '", computes company averages/ranges, and updates the target Google Doc in place.',
+      'Requires OUTPUT_DOC_ID to be set in src/config.gs (updates that Doc without changing its shareable URL).',
     ],
     [
       'Refresh Start Here Guide',

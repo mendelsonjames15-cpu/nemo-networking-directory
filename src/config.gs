@@ -14,8 +14,6 @@ const CONFIG = {
   RAW_SHEET_NAME: 'Raw Responses',
   APPROVED_SHEET_NAME: 'Directory_Data',
 
-  // Google Docs & Drive IDs (fill in when ready to generate the booklet)
-  TEMPLATE_DOC_ID: '',
-  OUTPUT_FOLDER_ID: '',
-  OUTPUT_DOC_NAME_PREFIX: 'NEMO EMS Networking Directory',
+  // Target Google Doc ID (create a blank Doc in your shared Drive/account and paste its ID here)
+  OUTPUT_DOC_ID: '1H0mUlx3VIh22_ULZYOK06hOqGbHNWr_nzN1idMaKGT8',
 };
