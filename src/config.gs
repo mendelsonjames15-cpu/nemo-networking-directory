@@ -11,7 +11,7 @@ const CONFIG = {
   // Google Sheet tab names
   GUIDE_SHEET_NAME: 'Start Here',
   SOS_SHEET_NAME: 'SOS Recovery',
-  RAW_SHEET_NAME: 'Form Responses 1',
+  RAW_SHEET_NAME: 'Raw Responses',
   APPROVED_SHEET_NAME: 'Directory_Data',
 
   // Google Docs & Drive IDs (fill in when ready to generate the booklet)

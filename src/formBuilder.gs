@@ -54,7 +54,10 @@ function resetDevResponseSheet_(form) {
 
   try {
     const existingIds = new Set(ss.getSheets().map((s) => s.getSheetId()));
-    const oldRawSheet = ss.getSheetByName(CONFIG.RAW_SHEET_NAME);
+    const oldRawSheet =
+      ss.getSheetByName(CONFIG.RAW_SHEET_NAME) ||
+      ss.getSheetByName('Form Responses 1') ||
+      ss.getSheetByName('Raw_Responses');
 
     try {
       if (form.getDestinationId()) {
@@ -73,10 +76,28 @@ function resetDevResponseSheet_(form) {
     }
     if (newSheet) {
       newSheet.setName(CONFIG.RAW_SHEET_NAME);
+      protectRawSheet_(newSheet);
     }
   } catch (err) {
     throw new Error('Failed in resetDevResponseSheet_: ' + err.message);
   }
+}
+
+/**
+ * Adds a whole-sheet edit warning to the raw responses tab (idempotent).
+ * Google Forms can still append submissions while warning humans before manual edits.
+ * @param {GoogleAppsScript.Spreadsheet.Sheet} sheet
+ */
+function protectRawSheet_(sheet) {
+  const existing = sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET);
+  const protection = existing.length > 0 ? existing[0] : sheet.protect();
+  protection
+    .setDescription(
+      'Raw Google Form responses — do not edit manually. Edit "' +
+        CONFIG.APPROVED_SHEET_NAME +
+        '" instead.'
+    )
+    .setWarningOnly(true);
 }
 
 /**

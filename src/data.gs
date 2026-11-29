@@ -3,7 +3,7 @@
  */
 
 /**
- * Placeholder: syncs new rows from Form Responses 1 into Directory_Data,
+ * Placeholder: syncs new rows from Raw Responses into Directory_Data,
  * preserving officer approval flags and notes.
  */
 function syncApprovedEntries() {
