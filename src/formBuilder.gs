@@ -52,33 +52,63 @@ function resetDevResponseSheet_(form) {
     return;
   }
 
-  const existingIds = new Set(ss.getSheets().map((s) => s.getSheetId()));
-  const oldRawSheet = ss.getSheetByName(CONFIG.RAW_SHEET_NAME);
+  try {
+    const existingIds = new Set(ss.getSheets().map((s) => s.getSheetId()));
+    const oldRawSheet = ss.getSheetByName(CONFIG.RAW_SHEET_NAME);
 
-  if (form.getDestinationId()) {
-    form.removeDestination();
-  }
-  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
-  SpreadsheetApp.flush();
+    try {
+      if (form.getDestinationId()) {
+        form.removeDestination();
+      }
+    } catch (e) {
+      // Form has no destination linked yet; safe to ignore
+    }
 
-  const newSheet = ss.getSheets().find((s) => !existingIds.has(s.getSheetId()));
-  if (oldRawSheet) {
-    ss.deleteSheet(oldRawSheet);
-  }
-  if (newSheet) {
-    newSheet.setName(CONFIG.RAW_SHEET_NAME);
+    form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+    SpreadsheetApp.flush();
+
+    const newSheet = ss.getSheets().find((s) => !existingIds.has(s.getSheetId()));
+    if (oldRawSheet) {
+      ss.deleteSheet(oldRawSheet);
+    }
+    if (newSheet) {
+      newSheet.setName(CONFIG.RAW_SHEET_NAME);
+    }
+  } catch (err) {
+    throw new Error('Failed in resetDevResponseSheet_: ' + err.message);
   }
 }
 
 /**
  * Deletes all items from a Google Form.
+ * Deletes non-page-break items first to avoid dangling navigation references.
  * @param {GoogleAppsScript.Forms.Form} form
  */
 function clearFormItems_(form) {
   const items = form.getItems();
-  // Delete in reverse order to avoid index-shift issues
-  for (let i = items.length - 1; i >= 0; i--) {
-    form.deleteItem(items[i]);
+  const nonBreaks = [];
+  const breaks = [];
+  for (const item of items) {
+    if (item.getType() === FormApp.ItemType.PAGE_BREAK) {
+      breaks.push(item);
+    } else {
+      nonBreaks.push(item);
+    }
+  }
+
+  for (let i = nonBreaks.length - 1; i >= 0; i--) {
+    try {
+      form.deleteItem(nonBreaks[i]);
+    } catch (err) {
+      throw new Error('Failed deleting item "' + nonBreaks[i].getTitle() + '": ' + err.message);
+    }
+  }
+  for (let i = breaks.length - 1; i >= 0; i--) {
+    try {
+      form.deleteItem(breaks[i]);
+    } catch (err) {
+      throw new Error('Failed deleting section "' + breaks[i].getTitle() + '": ' + err.message);
+    }
   }
 }
 
@@ -88,34 +118,44 @@ function clearFormItems_(form) {
  * @param {Object} schema
  */
 function applySchemaToForm_(form, schema) {
-  form.setTitle(schema.title);
-  form.setDescription(schema.description || '');
+  try {
+    form.setTitle(schema.title);
+    form.setDescription(schema.description || '');
 
-  if (schema.settings) {
-    if (typeof schema.settings.collectEmail === 'boolean') {
-      form.setCollectEmail(schema.settings.collectEmail);
+    if (schema.settings) {
+      if (typeof schema.settings.collectEmail === 'boolean') {
+        form.setCollectEmail(schema.settings.collectEmail);
+      }
+      if (typeof schema.settings.allowResponseEdits === 'boolean') {
+        form.setAllowResponseEdits(schema.settings.allowResponseEdits);
+      }
+      if (typeof schema.settings.requireLogin === 'boolean') {
+        form.setRequireLogin(schema.settings.requireLogin);
+      }
     }
-    if (typeof schema.settings.allowResponseEdits === 'boolean') {
-      form.setAllowResponseEdits(schema.settings.allowResponseEdits);
-    }
-    if (typeof schema.settings.requireLogin === 'boolean') {
-      form.setRequireLogin(schema.settings.requireLogin);
-    }
-    if (typeof schema.settings.showProgressBar === 'boolean') {
-      form.setProgressBar(schema.settings.showProgressBar);
-    }
+  } catch (err) {
+    throw new Error('Failed updating form metadata/settings: ' + err.message);
   }
 
   const created = [];
-  const pageBreakByTitle = {};
 
-  // Pass 1: create all items and index page breaks by title
-  for (const spec of schema.items) {
-    const item = addItemFromSpec_(form, spec);
-    created.push({ item, spec });
-    if (spec.type === 'PAGE_BREAK') {
-      pageBreakByTitle[spec.title] = item.asPageBreakItem();
+  // Pass 1: create all items
+  for (let i = 0; i < schema.items.length; i++) {
+    const spec = schema.items[i];
+    try {
+      const item = addItemFromSpec_(form, spec);
+      created.push({ item, spec });
+    } catch (err) {
+      throw new Error(
+        'Failed adding item #' + i + ' ("' + spec.title + '", ' + spec.type + '): ' + err.message
+      );
     }
+  }
+
+  // Index fresh PageBreakItem handles from the form before wiring choiceRoutes
+  const pageBreakByTitle = {};
+  for (const pbItem of form.getItems(FormApp.ItemType.PAGE_BREAK)) {
+    pageBreakByTitle[pbItem.getTitle()] = pbItem.asPageBreakItem();
   }
 
   // Pass 2: wire up any choice-based section routing now that all page breaks exist
@@ -123,32 +163,43 @@ function applySchemaToForm_(form, schema) {
     if (!spec.choiceRoutes) {
       continue;
     }
-    const typed =
-      spec.type === 'MULTIPLE_CHOICE'
-        ? item.asMultipleChoiceItem()
-        : spec.type === 'LIST'
-          ? item.asListItem()
-          : null;
-    if (!typed) {
+    if (spec.type !== 'MULTIPLE_CHOICE' && spec.type !== 'LIST') {
       continue;
     }
 
-    const choices = (spec.choices || []).map((value) => {
-      const targetTitle = spec.choiceRoutes[value];
-      if (!targetTitle) {
-        return typed.createChoice(value);
+    try {
+      const freshItem = form.getItemById(item.getId());
+      const typed =
+        spec.type === 'MULTIPLE_CHOICE'
+          ? freshItem.asMultipleChoiceItem()
+          : freshItem.asListItem();
+
+      const choices = (spec.choices || []).map((value) => {
+        const targetTitle = spec.choiceRoutes[value];
+        if (!targetTitle) {
+          return typed.createChoice(value, FormApp.PageNavigationType.CONTINUE);
+        }
+        const targetPage = pageBreakByTitle[targetTitle];
+        if (!targetPage) {
+          throw new Error('Unknown choiceRoutes target "' + targetTitle + '"');
+        }
+        return typed.createChoice(value, targetPage);
+      });
+      typed.setChoices(choices);
+      if (spec.showOtherOption && spec.type === 'MULTIPLE_CHOICE') {
+        typed.showOtherOption(true);
       }
-      const targetPage = pageBreakByTitle[targetTitle];
-      if (!targetPage) {
-        throw new Error(
-          'Unknown choiceRoutes target "' + targetTitle + '" on question "' + spec.title + '"'
-        );
-      }
-      return typed.createChoice(value, targetPage);
-    });
-    typed.setChoices(choices);
-    if (spec.showOtherOption && spec.type === 'MULTIPLE_CHOICE') {
-      typed.showOtherOption(true);
+    } catch (err) {
+      throw new Error('Failed setting choiceRoutes on "' + spec.title + '": ' + err.message);
+    }
+  }
+
+  // Apply progress bar after sections exist
+  if (schema.settings && typeof schema.settings.showProgressBar === 'boolean') {
+    try {
+      form.setProgressBar(schema.settings.showProgressBar);
+    } catch (err) {
+      throw new Error('Failed setting progress bar: ' + err.message);
     }
   }
 }

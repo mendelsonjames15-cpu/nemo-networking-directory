@@ -270,15 +270,14 @@ const FORM_SCHEMA = {
       "rightLabel": "Fast & seamless"
     },
     {
-      "type": "TEXT",
+      "type": "PARAGRAPH",
       "title": "Orientation Duration and Scheduling",
-      "helpText": "Include how long onboarding took, whether it was paid, and if it fits a class schedule (e.g., \"Paid 1-week M–F 9–5 classroom orientation, held monthly — best for summer\" or \"Flexible 2-day weekend orientation\").",
+      "helpText": "Describe how long onboarding/field training took, whether it was paid, and how feasible it is during classes.\n• Example 1: \"Paid 1-week classroom orientation (Mon–Fri, 9am–5pm) followed by 3 ride-along field training shifts. Only held once a month, so it's hard to fit during the school year and works best over summer or break.\"\n• Example 2: \"Self-paced online hospital modules plus two flexible 4-hour weekend skills/shadow shifts—very easy to schedule around classes.\"",
       "required": true
     },
     {
       "type": "PAGE_BREAK",
-      "title": "Clinical Exposure, Culture & Advice",
-      "helpText": "Aim for 2–4 candid sentences (pros and cons) in each written box—your wording will appear directly in your directory entry."
+      "title": "Clinical Exposure, Culture & Advice"
     },
     {
       "type": "CHECKBOX",
