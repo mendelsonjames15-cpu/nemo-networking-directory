@@ -1,6 +1,7 @@
 /**
  * Creates and formats the "Start Here" landing tab in the bound Google Sheet
- * so club officers and developers know what every button, tab, and workflow does.
+ * so NEMO exec members and code maintainers know how to review submissions,
+ * publish the Pageless Google Doc, and safely maintain the project.
  */
 
 /**
@@ -53,10 +54,10 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
   sheet.setHiddenGridlines(true);
   sheet.setFrozenRows(2);
 
-  // Column widths (A: Item/Button, B: Who/Scope, C: Description, D: Notes/Commands)
+  // Column widths (A: Item/Step, B: Who/Scope, C: Plain-English Guide, D: Warnings & Tips)
   sheet.setColumnWidth(1, 250);
   sheet.setColumnWidth(2, 185);
-  sheet.setColumnWidth(3, 420);
+  sheet.setColumnWidth(3, 440);
   sheet.setColumnWidth(4, 360);
 
   const formEditUrl = CONFIG.FORM_ID
@@ -74,7 +75,7 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
   sheet
     .getRange(row, 1, 1, 4)
     .merge()
-    .setValue('NEMO Networking Directory — Start Here & Control Guide')
+    .setValue('NEMO Networking Directory — Start Here & Exec Control Guide')
     .setBackground('#4E2A84')
     .setFontColor('#FFFFFF')
     .setFontFamily('Arial')
@@ -93,7 +94,7 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
         CONFIG.ENV +
         '   |   Linked Form: ' +
         formEditUrl +
-        '\nDirectory Doc: ' +
+        '\nDirectory Doc (Pageless): ' +
         liveDocUrl
     )
     .setBackground('#EFEAF6')
@@ -106,39 +107,129 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
   sheet.setRowHeight(row, 40);
   row += 2;
 
-  // --- Section 1: Menu Buttons ---
-  row = writeSectionHeading_(sheet, row, '1. "NEMO Directory" Menu Buttons (Top Toolbar)');
+  // --- Section 1: Exec Member Quick-Start (Day-to-Day Workflow) ---
+  row = writeSectionHeading_(
+    sheet,
+    row,
+    '1. Exec Member Quick-Start (Weekly Review & Publish — No Coding Needed)'
+  );
+  const quickStartRows = [
+    ['Step', 'Where to Look', 'What to Do', 'Good to Know'],
+    [
+      '1. Member submits Form',
+      '"' + CONFIG.APPROVED_SHEET_NAME + '" tab',
+      'If Auto-Sync on Form Submit is enabled, new responses appear in "' +
+        CONFIG.APPROVED_SHEET_NAME +
+        '" automatically within seconds. If anything looks missing, click NEMO Directory -> Sync Approved Sheet.',
+      'Never edit "' +
+        CONFIG.RAW_SHEET_NAME +
+        '"—that tab is the untouched raw backup from Google Forms.',
+    ],
+    [
+      '2. Review new yellow rows',
+      'Column A (Review Status)',
+      'Every new or student-edited response starts as yellow "Pending Review". Read the answers to check formatting and appropriateness.',
+      'Anonymous submissions automatically clear Email & Contact Info and display as "Anonymous NEMO Member".',
+    ],
+    [
+      '3. Fix typos & add notes',
+      '"' + CONFIG.APPROVED_SHEET_NAME + '" cells & Col B',
+      'You can fix minor typos (capitalization, spelling) directly inside "' +
+        CONFIG.APPROVED_SHEET_NAME +
+        '". Use Column B ("Officer Notes") for private internal comments.',
+      'Re-syncing preserves your manual typo edits and notes unless the student re-submits or edits their Form entry.',
+    ],
+    [
+      '4. Approve or Exclude',
+      'Column A Dropdown',
+      'Change Column A from "Pending Review" to:\n• "Approved" (green) = include in Google Doc\n• "Excluded" (red) = hide spam/bad/withdrawn entries',
+      'Only green "Approved" rows are included when you generate the Google Doc.',
+    ],
+    [
+      '5. Update the Google Doc',
+      'NEMO Directory -> Generate Directory Doc',
+      'Click "Generate Directory Doc" in the top menu. It updates your single permanent Pageless Google Doc in place and shows the link.',
+      'The shareable @u.northwestern.edu Doc URL never changes when you add new entries.',
+    ],
+  ];
+  row = writeStyledTable_(sheet, row, quickStartRows, [1]);
+  row++;
+
+  // --- Section 2: Understanding Directory_Data Columns ---
+  row = writeSectionHeading_(
+    sheet,
+    row,
+    '2. How "' + CONFIG.APPROVED_SHEET_NAME + '" Works (Columns, Duplicates & Privacy)'
+  );
+  const dataGuideRows = [
+    ['Column / Feature', 'Values / Behavior', 'Purpose', 'Important Rule'],
+    [
+      'Col A: Review Status',
+      'Pending Review (Yellow)\nApproved (Green)\nExcluded (Red)',
+      'Controls whether the row is published in the Google Doc.',
+      'If a student edits their original Form response, status automatically resets to "Pending Review" for re-checking.',
+    ],
+    [
+      'Col B: Officer Notes',
+      'Free text (private)',
+      'Internal space for exec members to leave follow-up reminders.',
+      'Never exported or shown anywhere in the Google Doc.',
+    ],
+    [
+      'Col C: Sync Status',
+      'New / Synced / Updated (re-check)',
+      'Shows whether a row was just added or updated by a student.',
+      'Auto-managed by Sync Approved Sheet.',
+    ],
+    [
+      'Col D: Entry Key (Hidden)',
+      '16-char hash | fingerprint',
+      'Matches repeat submissions by (Email + Employer + Role) and detects edits.',
+      'Hashed with SHA-256 so anonymous student emails stay hidden even if unhidden. Do not edit.',
+    ],
+    [
+      'Multiple entries per student',
+      'Supported automatically',
+      'One student can submit separate entries for different employers or roles (e.g., MedEx + Northwestern Medicine).',
+      'Submitting twice for the EXACT same Email + Employer + Role keeps only the newest submission.',
+    ],
+  ];
+  row = writeStyledTable_(sheet, row, dataGuideRows, [4]);
+  row++;
+
+  // --- Section 3: Menu Buttons ---
+  row = writeSectionHeading_(sheet, row, '3. "NEMO Directory" Menu Buttons (Top Toolbar)');
   const menuRows = [
     ['Menu Button', 'Who Uses It', 'What It Does', 'Notes & Warnings'],
     [
       'Sync Approved Sheet',
-      'Club Officers',
+      'NEMO Exec',
       'Copies, deduplicates, and masks anonymous submissions from "' +
         CONFIG.RAW_SHEET_NAME +
         '" into "' +
         CONFIG.APPROVED_SHEET_NAME +
         '" for review.',
-      'New/edited entries default to "Pending Review". Preserves existing approvals, notes, and officer edits.',
+      'Safe to run anytime. Preserves existing approvals, notes, and exec typo edits.',
     ],
     [
       'Enable Auto-Sync on Form Submit',
-      'Club Officers',
-      'Automatically runs Sync Approved Sheet every time someone submits the Form.',
-      'Safe to enable alongside the manual Sync Approved Sheet backup button.',
+      'NEMO Exec',
+      'Automatically runs Sync Approved Sheet every time someone submits the Google Form.',
+      'Run once after setup/handoff from the shared club Google account. Works alongside manual sync.',
     ],
     [
       'Disable Auto-Sync on Form Submit',
-      'Club Officers',
+      'NEMO Exec',
       'Turns off automatic form-submit syncing into "' + CONFIG.APPROVED_SHEET_NAME + '".',
       'Manual "Sync Approved Sheet" still works anytime.',
     ],
     [
       'Generate Directory Doc',
-      'Club Officers',
-      'Reads "Approved" entries from "' +
+      'NEMO Exec',
+      'Reads "Approved" rows from "' +
         CONFIG.APPROVED_SHEET_NAME +
-        '", computes company averages/ranges, and updates the target Google Doc in place.',
-      'Requires OUTPUT_DOC_ID to be set in src/config.gs (updates that Doc without changing its shareable URL).',
+        '", computes averages/ranges, and updates the Pageless Google Doc in place.',
+      'Requires OUTPUT_DOC_ID in src/config.gs and one-time Google Docs API permission approval.',
     ],
     [
       'Refresh Start Here Guide',
@@ -150,7 +241,7 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
       'Refresh SOS Recovery Guide',
       'Anyone',
       'Rebuilds and updates the "' + (CONFIG.SOS_SHEET_NAME || 'SOS Recovery') + '" emergency playbook tab.',
-      'Safe to run anytime; contains step-by-step rollback and recovery instructions.',
+      'Safe to run anytime; contains step-by-step rollback and troubleshooting instructions.',
     ],
     [
       '[DEV] Rebuild Form from Schema',
@@ -158,17 +249,17 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
       'Replaces all questions on the linked Google Form using src/formSchema.gs and resets "' +
         CONFIG.RAW_SHEET_NAME +
         '".',
-      'DEV ONLY (blocked on PROD). Deletes existing Form items & test responses, and overwrites un-synced UI edits.',
+      'DEV ONLY (blocked on PROD). Deletes Form items & test responses, and overwrites un-synced UI edits.',
     ],
     [
       '[DEV] Seed Sample Responses (On)',
       'Code Maintainers',
-      'Idempotently inserts 9 sample test rows (8 unique entries across 5 orgs, including 2 entries each for MedEx, NM, and St. Francis) into "' +
+      'Idempotently inserts 9 sample test rows (8 unique entries across 6 orgs) into "' +
         CONFIG.RAW_SHEET_NAME +
         '" and syncs "' +
         CONFIG.APPROVED_SHEET_NAME +
         '".',
-      'DEV ONLY (blocked on PROD). Safe to run multiple times without creating duplicate seed rows.',
+      'DEV ONLY (blocked on PROD). Safe to run twice; keeps any real/manual test rows.',
     ],
     [
       '[DEV] Clear Sample Responses (Off)',
@@ -178,117 +269,139 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
         '" and refreshes "' +
         CONFIG.APPROVED_SHEET_NAME +
         '".',
-      'DEV ONLY (blocked on PROD). Preserves any real/manual submissions.',
+      'DEV ONLY (blocked on PROD). Preserves real/manual test submissions.',
     ],
     [
       '[DEV] Sync Form UI -> GitHub Schema',
       'Form Editors',
       'Reads the current Google Form questions & section skips and commits src/formSchema.gs to GitHub.',
-      'Requires GITHUB_TOKEN, GITHUB_OWNER, and GITHUB_REPO in Apps Script Project Settings -> Script Properties.',
+      'DEV ONLY. Requires GITHUB_TOKEN, GITHUB_OWNER, and GITHUB_REPO in Apps Script Script Properties.',
     ],
     [
       '[DEV] Enable 15m Form Auto-Sync',
       'Code Maintainers',
-      'Turns on a background timer that checks the Form every 15 minutes and commits changes to GitHub.',
-      'Only pushes to GitHub when a change is detected (SHA-256 hash check).',
+      'Turns on a background timer that checks the DEV Form every 15 minutes and commits changes to GitHub.',
+      'DEV ONLY. Only pushes to GitHub when a change is detected (SHA-256 hash check).',
     ],
     [
       '[DEV] Disable Form Auto-Sync',
       'Code Maintainers',
       'Removes the 15-minute background Form -> GitHub sync timer.',
-      'Run this before doing heavy code-side schema edits or moving to PROD.',
+      'Run before heavy code-side schema edits or moving to PROD.',
     ],
   ];
   row = writeStyledTable_(sheet, row, menuRows, [7]);
   row++;
 
-  // --- Section 2: Spreadsheet Tabs ---
-  row = writeSectionHeading_(sheet, row, '2. Tabs in This Spreadsheet');
+  // --- Section 4: Spreadsheet Tabs ---
+  row = writeSectionHeading_(sheet, row, '4. Tabs in This Spreadsheet');
   const tabRows = [
     ['Tab Name', 'Can I Edit It?', 'Purpose', 'Notes'],
     [
       sheetName,
       'Auto-generated',
-      'Landing guide explaining buttons, tabs, and the collaboration workflow.',
-      'Click "NEMO Directory -> Refresh Start Here Guide" to update after code pulls.',
+      'Exec and maintainer handbook explaining workflows, buttons, and setup.',
+      'Click "NEMO Directory -> Refresh Start Here Guide" to update after code pushes.',
     ],
     [
       CONFIG.SOS_SHEET_NAME || 'SOS Recovery',
       'Auto-generated',
-      'Emergency recovery playbook for rolling back Form changes, fixing clasp/GitHub sync, and restoring wiped data.',
-      'Click "NEMO Directory -> Refresh SOS Recovery Guide" to update after code pulls.',
+      'Emergency troubleshooting playbook for Form mistakes, Doc errors, clasp/GitHub sync, and wiped data.',
+      'Click "NEMO Directory -> Refresh SOS Recovery Guide" to update after code pushes.',
     ],
     [
       CONFIG.RAW_SHEET_NAME,
       'Do NOT edit',
       'Raw submissions sent automatically from the Google Form.',
-      'Managed by Google Forms. Automatically reset when "[DEV] Rebuild Form from Schema" runs.',
+      'Protected with an edit warning. Automatically reset only when "[DEV] Rebuild Form from Schema" runs.',
     ],
     [
       CONFIG.APPROVED_SHEET_NAME,
-      'Yes (Officers)',
-      'Clean table where officers review, approve, and add notes before generating the Google Doc.',
-      'Populated by "Sync Approved Sheet" (src/data.gs).',
+      'Yes (NEMO Exec)',
+      'Clean review table where exec members approve entries, fix minor typos, and add notes.',
+      'Populated by "Sync Approved Sheet" / Auto-Sync (src/data.gs).',
     ],
   ];
-  row = writeStyledTable_(sheet, row, tabRows, []);
+  row = writeStyledTable_(sheet, row, tabRows, [3]);
   row++;
 
-  // --- Section 3: Editing & Collaboration Rules ---
-  row = writeSectionHeading_(sheet, row, '3. Rules for Editing the Form Without Losing Work');
+  // --- Section 5: Editing & Collaboration Rules ---
+  row = writeSectionHeading_(
+    sheet,
+    row,
+    '5. Rules for Editing Form Questions Without Breaking Data'
+  );
   const ruleRows = [
     ['Scenario', 'Recommended Workflow', 'Step-by-Step', 'Watch Out For'],
     [
-      'Editing questions in Google Forms UI',
+      'Editing questions on DEV (Forms UI)',
       'UI -> GitHub -> Local',
-      '1. Edit questions directly in the Google Form.\n2. Click "[DEV] Sync Form UI -> GitHub Schema" (or wait 15m if auto-sync is on).\n3. Locally run: git pull',
+      '1. Edit questions directly in the DEV Google Form.\n2. Click "[DEV] Sync Form UI -> GitHub Schema" (or wait 15m if auto-sync is on).\n3. Locally run: git pull',
       'Always sync UI edits to GitHub BEFORE running "[DEV] Rebuild Form from Schema", or your UI edits will be overwritten.',
     ],
     [
-      'Editing questions in code (formSchema.gs)',
+      'Editing questions on DEV (in code)',
       'Local -> Apps Script -> Form',
-      '1. Edit src/formSchema.gs and commit/push to GitHub.\n2. Run: npm run push\n3. In this Sheet, click "[DEV] Rebuild Form from Schema".',
+      '1. Edit src/formSchema.gs locally and test via: npm run push\n2. Click "[DEV] Rebuild Form from Schema" in this Sheet.\n3. Commit & push to GitHub: git add -A && git commit && git push',
       'Rebuilding recreates Form questions with new IDs and clears test rows in "' +
         CONFIG.RAW_SHEET_NAME +
         '".',
     ],
     [
-      'Going live (DEV -> PROD)',
-      'Lock PROD from resets',
-      '1. Duplicate the Form/Sheet for PROD or use createNewFormFromSchema().\n2. Set ENV: "PROD" and the PROD FORM_ID in src/config.gs.\n3. Disable Form Auto-Sync and push with clasp.',
-      'Once live members submit responses on PROD, make minor wording edits in the Forms UI only—never rebuild a live PROD form.',
+      'Editing questions on LIVE [PROD]',
+      'In-Place UI Edits Only',
+      '1. Edit choices, helpText, or add new questions directly in the PROD Google Form UI.\n2. Mirror the edits in src/formSchema.gs locally for next year.\n3. Never delete & recreate an existing question (splits columns in "' +
+        CONFIG.RAW_SHEET_NAME +
+        '").',
+      'NEVER run "[DEV] Rebuild Form from Schema" or change ENV to "DEV" on PROD. If a question title start changes, update prefixes in data.gs & docBuilder.gs.',
+    ],
+    [
+      'Launching [PROD] or Handing Off',
+      'Follow TRANSFER.md',
+      '1. Create blank PROD Doc & copy PROD Form/Sheet under the shared club account.\n2. Set ENV: "PROD", PROD FORM_ID, and PROD OUTPUT_DOC_ID in src/config.gs.\n3. Push code, enable Form Submit Auto-Sync, and test 2–3 entries.',
+      'Full checklist lives in TRANSFER.md on GitHub (includes token rotation & Form restriction checks).',
     ],
   ];
-  row = writeStyledTable_(sheet, row, ruleRows, []);
+  row = writeStyledTable_(sheet, row, ruleRows, [2, 3]);
   row++;
 
-  // --- Section 4: Local Developer Setup ---
-  row = writeSectionHeading_(sheet, row, '4. Local Code Setup (GitHub + clasp)');
+  // --- Section 6: Local Developer Setup ---
+  row = writeSectionHeading_(
+    sheet,
+    row,
+    '6. Local Code Setup (Beginner Mac Guide for GitHub + clasp)'
+  );
   const devRows = [
     ['Step', 'Command / Location', 'What It Does', 'Tip'],
     [
-      '1. Install tools',
-      'brew install node\nnpm install',
-      'Installs Node.js and project dependencies (@google/clasp).',
-      'Run inside the cloned GitHub repo folder.',
+      '1. Install tools (1-time)',
+      'xcode-select --install\nInstall Homebrew (brew.sh)\nbrew install node',
+      'Installs Git, Homebrew package manager, and Node.js on your Mac Terminal.',
+      'Skip steps already installed on your Mac.',
     ],
     [
-      '2. Link Script ID',
+      '2. Clone & install clasp',
+      'git clone <REPO_URL>\ncd "nemo-networking-directory"\nnpm install',
+      'Downloads the project folder from GitHub and installs @google/clasp.',
+      'You can open this folder in VS Code to edit files visually.',
+    ],
+    [
+      '3. Link Script ID',
       'Copy .clasp.json.example -> .clasp.json',
-      'Tells clasp which Apps Script project to push code to.',
-      'Get the Script ID from Extensions -> Apps Script -> Project Settings. (.clasp.json is gitignored.)',
+      'Tells clasp which Google Sheet Apps Script project to upload code to.',
+      'Find Script ID in Extensions -> Apps Script -> Project Settings. (.clasp.json stays local/gitignored.)',
     ],
     [
-      '3. Log in & push',
+      '4. Log in & push to Apps Script',
       'npx clasp login\nnpm run push',
-      'Authenticates your Google account and uploads src/ files to Apps Script.',
-      'Ensure Google Apps Script API is enabled at script.google.com/home/usersettings.',
+      'Signs into your Google account and uploads src/ files to Apps Script.',
+      'First turn ON "Google Apps Script API" at script.google.com/home/usersettings. Refresh this Sheet after pushing.',
     ],
     [
-      '4. Pull remote changes',
-      'git pull\nnpm run pull',
-      'git pull gets repo commits (including Form syncs); npm run pull gets Apps Script edits.',
-      'Refresh this Google Sheet tab after npm run push to load updated menu buttons.',
+      '5. Sync with GitHub',
+      'git pull\ngit add -A && git commit -m "msg" && git push',
+      'git pull downloads teammates\' commits (and Form auto-syncs); git push saves verified code to GitHub.',
+      'Only run npm run pull if someone edited code directly in the Apps Script web editor (overwrites local src/).',
     ],
   ];
   writeStyledTable_(sheet, row, devRows, []);
