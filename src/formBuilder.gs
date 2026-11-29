@@ -153,6 +153,12 @@ function applySchemaToForm_(form, schema) {
       if (typeof schema.settings.requireLogin === 'boolean') {
         form.setRequireLogin(schema.settings.requireLogin);
       }
+      if (typeof schema.settings.showLinkToRespondAgain === 'boolean') {
+        form.setShowLinkToRespondAgain(schema.settings.showLinkToRespondAgain);
+      }
+      if (typeof schema.settings.confirmationMessage === 'string') {
+        form.setConfirmationMessage(schema.settings.confirmationMessage);
+      }
     }
   } catch (err) {
     throw new Error('Failed updating form metadata/settings: ' + err.message);

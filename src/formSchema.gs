@@ -8,7 +8,9 @@ const FORM_SCHEMA = {
   "settings": {
     "collectEmail": true,
     "allowResponseEdits": true,
-    "showProgressBar": true
+    "showProgressBar": true,
+    "showLinkToRespondAgain": true,
+    "confirmationMessage": "Thank you for contributing to the NEMO Networking Directory! If you have another EMT, ER tech, or medical volunteer experience to share, please submit another response using the link below."
   },
   "items": [
     {
@@ -56,7 +58,7 @@ const FORM_SCHEMA = {
     },
     {
       "type": "CHECKBOX",
-      "title": "Credentials Currently Held (Specify Out of State License in Other)",
+      "title": "Credentials Currently Held",
       "required": true,
       "showOtherOption": true,
       "choices": [
@@ -67,6 +69,81 @@ const FORM_SCHEMA = {
         "Certified Nursing Assistant (CNA)",
         "Certified Medical Assistant (CMA / CCMA)",
         "Certified Phlebotomy Technician / Phlebotomy Trained"
+      ]
+    },
+    {
+      "type": "MULTIPLE_CHOICE",
+      "title": "Do you hold an Out-of-State EMT License?",
+      "required": true,
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "choiceRoutes": {
+        "No": "Organization & Role Details"
+      }
+    },
+    {
+      "type": "PAGE_BREAK",
+      "title": "Out-of-State EMT License Details",
+      "helpText": "Your Illinois (IL) license status was already recorded in the previous section, so Illinois is not listed below."
+    },
+    {
+      "type": "CHECKBOX",
+      "title": "Which Out-of-State EMT License(s) do you hold? (Select all that apply)",
+      "helpText": "Select every state where you hold an active EMT license (full state names). Illinois is excluded because it was recorded in the previous question.",
+      "required": true,
+      "choices": [
+        "Alabama",
+        "Alaska",
+        "Arizona",
+        "Arkansas",
+        "California",
+        "Colorado",
+        "Connecticut",
+        "Delaware",
+        "District of Columbia",
+        "Florida",
+        "Georgia",
+        "Hawaii",
+        "Idaho",
+        "Indiana",
+        "Iowa",
+        "Kansas",
+        "Kentucky",
+        "Louisiana",
+        "Maine",
+        "Maryland",
+        "Massachusetts",
+        "Michigan",
+        "Minnesota",
+        "Mississippi",
+        "Missouri",
+        "Montana",
+        "Nebraska",
+        "Nevada",
+        "New Hampshire",
+        "New Jersey",
+        "New Mexico",
+        "New York",
+        "North Carolina",
+        "North Dakota",
+        "Ohio",
+        "Oklahoma",
+        "Oregon",
+        "Pennsylvania",
+        "Rhode Island",
+        "South Carolina",
+        "South Dakota",
+        "Tennessee",
+        "Texas",
+        "Utah",
+        "Vermont",
+        "Virginia",
+        "Washington",
+        "West Virginia",
+        "Wisconsin",
+        "Wyoming"
       ]
     },
     {

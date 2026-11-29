@@ -106,12 +106,24 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
     [
       'Sync Approved Sheet',
       'Club Officers',
-      'Copies and cleans submissions from "' +
+      'Copies, deduplicates, and masks anonymous submissions from "' +
         CONFIG.RAW_SHEET_NAME +
         '" into "' +
         CONFIG.APPROVED_SHEET_NAME +
         '" for review.',
-      'Scaffolded in src/data.gs. Safe to run anytime once implemented.',
+      'New/edited entries default to "Pending Review". Preserves existing approvals, notes, and officer edits.',
+    ],
+    [
+      'Enable Auto-Sync on Form Submit',
+      'Club Officers',
+      'Automatically runs Sync Approved Sheet every time someone submits the Form.',
+      'Safe to enable alongside the manual Sync Approved Sheet backup button.',
+    ],
+    [
+      'Disable Auto-Sync on Form Submit',
+      'Club Officers',
+      'Turns off automatic form-submit syncing into "' + CONFIG.APPROVED_SHEET_NAME + '".',
+      'Manual "Sync Approved Sheet" still works anytime.',
     ],
     [
       'Generate Directory Doc',
@@ -140,6 +152,26 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
       'DEV ONLY (blocked on PROD). Deletes existing Form items & test responses, and overwrites un-synced UI edits.',
     ],
     [
+      '[DEV] Seed Sample Responses (On)',
+      'Code Maintainers',
+      'Idempotently inserts 9 sample test rows (8 unique entries across 5 orgs, including 2 entries each for MedEx, NM, and St. Francis) into "' +
+        CONFIG.RAW_SHEET_NAME +
+        '" and syncs "' +
+        CONFIG.APPROVED_SHEET_NAME +
+        '".',
+      'DEV ONLY (blocked on PROD). Safe to run multiple times without creating duplicate seed rows.',
+    ],
+    [
+      '[DEV] Clear Sample Responses (Off)',
+      'Code Maintainers',
+      'Removes ONLY the seeded sample rows from "' +
+        CONFIG.RAW_SHEET_NAME +
+        '" and refreshes "' +
+        CONFIG.APPROVED_SHEET_NAME +
+        '".',
+      'DEV ONLY (blocked on PROD). Preserves any real/manual submissions.',
+    ],
+    [
       '[DEV] Sync Form UI -> GitHub Schema',
       'Form Editors',
       'Reads the current Google Form questions & section skips and commits src/formSchema.gs to GitHub.',
@@ -158,7 +190,7 @@ function buildGuideSheet_(ss, sheetName, activateSheet) {
       'Run this before doing heavy code-side schema edits or moving to PROD.',
     ],
   ];
-  row = writeStyledTable_(sheet, row, menuRows, [4]);
+  row = writeStyledTable_(sheet, row, menuRows, [7]);
   row++;
 
   // --- Section 2: Spreadsheet Tabs ---

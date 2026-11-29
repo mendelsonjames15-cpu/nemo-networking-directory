@@ -106,6 +106,8 @@ function extractFormSchema_(form) {
       collectEmail: form.collectsEmail(),
       allowResponseEdits: form.canEditResponse(),
       showProgressBar: form.hasProgressBar(),
+      showLinkToRespondAgain: form.hasRespondAgainLink(),
+      confirmationMessage: form.getConfirmationMessage(),
     },
     items: [],
   };
